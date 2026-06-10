@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Config Generator</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/tokyo-night-dark.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/nginx.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/apache.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.13.3/dist/cdn.min.js"></script>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body x-data="configApp()">
+
+    <nav class="navbar">
+        <div class="navbar-brand">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 2L2 7l10 5 10-5-10-5z"></path>
+                <path d="M2 17l10 5 10-5"></path>
+                <path d="M2 12l10 5 10-5"></path>
+            </svg>
+            Config generator
+        </div>
+        <div class="navbar-nav">
+            <a href="#" class="nav-link" :class="{ 'active': currentPage === 'home' }" @click.prevent="currentPage = 'home'">Home</a>
+            <a href="#" class="nav-link" :class="{ 'active': currentPage === 'docs' }" @click.prevent="currentPage = 'docs'">Docs</a>
+            <a href="#" class="nav-link" :class="{ 'active': currentPage === 'about' }" @click.prevent="currentPage = 'about'">About</a>
+        </div>
+    </nav>
+
+    <main class="container">
+        <div class="grid" x-show="currentPage === 'home'">
+            
+            <div class="card">
+                <h2 class="card-title">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="3"></circle>
+                        <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+                    </svg>
+                    Input Configuration
+                </h2>
+                
+                <div class="form-group">
+                    <label for="configType" class="form-label">Config Type</label>
+                    <select id="configType" class="form-control" x-model="configType">
+                        <option value="nginx">Nginx</option>
+                        <option value="apache">Apache</option>
+                        <option value="caddy">Caddy</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="domain" class="form-label">Domain Name:</label>
+                    <input type="text" id="domain" class="form-control" x-model="domain" placeholder="example.com">
+                </div>
+
+                <div class="form-group">
+                    <label for="port" class="form-label">Port:</label>
+                    <input type="number" id="port" class="form-control" x-model="port" placeholder="80">
+                </div>
+            </div>
+
+            <div class="card">
+                <h2 class="card-title">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <polyline points="16 18 22 12 16 6"></polyline>
+                        <polyline points="8 6 2 12 8 18"></polyline>
+                    </svg>
+                    Generated configuration
+                </h2>
+                
+                <div class="code-container">
+                    <pre><code class="hljs" x-html="highlightedConfig"></code></pre>
+                </div>
+
+                <div class="button-group">
+                    <button type="button" class="btn btn-dark" @click="downloadConfig()">
+                        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path>
+                        </svg>
+                        Download
+                    </button>
+                    <button type="button" class="btn btn-outline" @click="copyConfig()">
+                        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"></path>
+                        </svg>
+                        <span x-text="copyText">Copy</span>
+                    </button>
+                </div>
+            </div>
+
+        </div>
+
+        <div class="card" x-show="currentPage === 'docs'" style="display: none;">
+            <h2 class="card-title">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
+                    <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
+                </svg>
+                Documentation
+            </h2>
+            <div class="content-body">
+                <p>Welcome to the Config generator documentation. This tool allows you to quickly generate web server configurations without any backend processing.</p>
+                <br>
+                <h3>How to use:</h3>
+                <br>
+                <ul>
+                    <li style="margin-left: 20px; margin-bottom: 8px;"><strong>Select your target web server:</strong> Choose between Nginx, Apache, or Caddy from the dropdown menu.</li>
+                    <li style="margin-left: 20px; margin-bottom: 8px;"><strong>Enter your target domain name:</strong> e.g., <code>api.example.com</code></li>
+                    <li style="margin-left: 20px; margin-bottom: 8px;"><strong>Enter the port number:</strong> Set the local port your backend application runs on.</li>
+                    <li style="margin-left: 20px; margin-bottom: 8px;"><strong>Export:</strong> Click "Copy" to copy the text, or "Download" to save the file automatically with the correct extension.</li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="card" x-show="currentPage === 'about'" style="display: none;">
+            <h2 class="card-title">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="12" cy="12" r="10"></circle>
+                    <line x1="12" y1="16" x2="12" y2="12"></line>
+                    <line x1="12" y1="8" x2="12.01" y2="8"></line>
+                </svg>
+                About Config generator
+            </h2>
+            <div class="content-body">
+                <p>Config generator is a lightweight, frontend only tool built to help developers quickly bootstrap standard server block configurations without needing to remember syntax or search StackOverflow.</p>
+                <br>
+                <p><strong>Version:</strong> 1.0.0</p>
+                <p><strong>Tech Stack:</strong> HTML5, Vanilla CSS3, Alpine.js, Highlight.js</p>
+                <br>
+                <p>Designed to be simple, fast, and completely free of any build steps or Node.js dependencies.</p>
+            </div>
+        </div>
+    </main>
+
+    <script src="script.js"></script>
+</body>
+</html>
